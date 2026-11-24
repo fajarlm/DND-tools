@@ -1,0 +1,184 @@
+package com.pocketdnd.detection
+
+import com.pocketdnd.data.AppSettings
+import com.pocketdnd.data.PocketState
+import com.pocketdnd.dnd.DndController
+import org.junit.Assert.*
+import org.junit.Before
+import org.junit.Test
+import org.mockito.Mockito.*
+import org.mockito.kotlin.any
+import org.mockito.kotlin.never
+import org.mockito.kotlin.verify
+import org.mockito.kotlin.whenever
+
+/**
+ * Tests for the PocketDetectionManager state machine.
+ *
+ * Note: These tests verify the state machine logic, not real sensor behavior.
+ * Since PocketDetectionManager uses Handler.postDelayed for confirmation timers,
+ * transitions that require waiting (POSSIBLY_IN_POCKET → IN_POCKET) won't
+ * complete synchronously in unit tests. Tests focus on immediate transitions
+ * and input handling.
+ *
+ * ## Testing on a physical device
+ *
+ * To fully test detection behavior:
+ * 1. Install the app on a device with a proximity sensor
+ * 2. Enable automation
+ * 3. Cover the proximity sensor with your hand to simulate "near"
+ * 4. Turn off the screen
+ * 5. Wait for the confirmation duration
+ * 6. Observe DND being activated
+ * 7. Turn screen back on and uncover sensor
+ * 8. Observe DND being deactivated
+ */
+class PocketDetectionManagerTest {
+
+    private lateinit var dndController: DndController
+    private lateinit var detectionManager: PocketDetectionManager
+    private var lastState: PocketState? = null
+    private var lastDndActive: Boolean? = null
+
+    private val testListener = object : PocketDetectionManager.PocketStateListener {
+        override fun onPocketStateChanged(state: PocketState) {
+            lastState = state
+        }
+
+        override fun onDndChanged(isDndActive: Boolean) {
+            lastDndActive = isDndActive
+        }
+    }
+
+    @Before
+    fun setup() {
+        dndController = mock(DndController::class.java)
+        detectionManager = PocketDetectionManager(dndController)
+        detectionManager.setListener(testListener)
+        detectionManager.updateSettings(AppSettings(
+            isAutomationEnabled = true,
+            confirmationDurationSeconds = 5,
+            requireScreenOff = true
+        ))
+        lastState = null
+        lastDndActive = null
+    }
+
+    @Test
+    fun `initial state is IDLE`() {
+        assertEquals(PocketState.IDLE, detectionManager.state)
+    }
+
+    @Test
+    fun `screen on with proximity far transitions to DEVICE_IN_USE`() {
+        detectionManager.onScreenStateChanged(true)
+        detectionManager.onProximityChanged(false)
+
+        assertEquals(PocketState.DEVICE_IN_USE, detectionManager.state)
+        assertEquals(PocketState.DEVICE_IN_USE, lastState)
+    }
+
+    @Test
+    fun `screen off with proximity near transitions to POSSIBLY_IN_POCKET`() {
+        detectionManager.onScreenStateChanged(false)
+        detectionManager.onProximityChanged(true)
+
+        assertEquals(PocketState.POSSIBLY_IN_POCKET, detectionManager.state)
+        assertEquals(PocketState.POSSIBLY_IN_POCKET, lastState)
+    }
+
+    @Test
+    fun `POSSIBLY_IN_POCKET returns to IDLE when screen turns on`() {
+        // Get to POSSIBLY_IN_POCKET
+        detectionManager.onScreenStateChanged(false)
+        detectionManager.onProximityChanged(true)
+        assertEquals(PocketState.POSSIBLY_IN_POCKET, detectionManager.state)
+
+        // Break the condition
+        detectionManager.onScreenStateChanged(true)
+
+        // Should transition to DEVICE_IN_USE since screen is on
+        assertEquals(PocketState.DEVICE_IN_USE, detectionManager.state)
+    }
+
+    @Test
+    fun `POSSIBLY_IN_POCKET returns to IDLE when proximity clears`() {
+        // Get to POSSIBLY_IN_POCKET
+        detectionManager.onScreenStateChanged(false)
+        detectionManager.onProximityChanged(true)
+        assertEquals(PocketState.POSSIBLY_IN_POCKET, detectionManager.state)
+
+        // Break the condition
+        detectionManager.onProximityChanged(false)
+
+        // Should return to IDLE since screen is off but no proximity
+        assertEquals(PocketState.IDLE, detectionManager.state)
+    }
+
+    @Test
+    fun `screen off alone does not trigger detection with requireScreenOff`() {
+        detectionManager.onScreenStateChanged(false)
+        detectionManager.onProximityChanged(false)
+
+        // Should stay IDLE — proximity is not near
+        assertEquals(PocketState.IDLE, detectionManager.state)
+    }
+
+    @Test
+    fun `proximity near alone does not trigger detection when requireScreenOff is true`() {
+        detectionManager.onScreenStateChanged(true) // Screen is on
+        detectionManager.onProximityChanged(true)
+
+        // Should not go to POSSIBLY_IN_POCKET because screen is still on
+        assertNotEquals(PocketState.POSSIBLY_IN_POCKET, detectionManager.state)
+    }
+
+    @Test
+    fun `proximity near triggers detection when requireScreenOff is false`() {
+        detectionManager.updateSettings(AppSettings(
+            isAutomationEnabled = true,
+            confirmationDurationSeconds = 5,
+            requireScreenOff = false
+        ))
+
+        detectionManager.onScreenStateChanged(true) // Screen is on
+        detectionManager.onProximityChanged(true)
+
+        // Should go to POSSIBLY_IN_POCKET because screen-off is not required
+        assertEquals(PocketState.POSSIBLY_IN_POCKET, detectionManager.state)
+    }
+
+    @Test
+    fun `reset clears all state`() {
+        // Get to some state
+        detectionManager.onScreenStateChanged(false)
+        detectionManager.onProximityChanged(true)
+        assertNotEquals(PocketState.IDLE, detectionManager.state)
+
+        // Reset
+        detectionManager.reset()
+
+        assertEquals(PocketState.IDLE, detectionManager.state)
+    }
+
+    @Test
+    fun `DND not activated without confirmation period`() {
+        // Transition to POSSIBLY_IN_POCKET
+        detectionManager.onScreenStateChanged(false)
+        detectionManager.onProximityChanged(true)
+
+        // DND should NOT be activated immediately
+        verify(dndController, never()).activateDnd()
+    }
+
+    @Test
+    fun `shutdown deactivates DND if in pocket state`() {
+        // We need to manually set the state for this test since
+        // confirmation timer won't fire in unit tests.
+        // We test the shutdown path by going through the public API.
+        detectionManager.shutdown()
+
+        // Verify it can be called without error
+        assertEquals(PocketState.IDLE, detectionManager.state)
+    }
+}

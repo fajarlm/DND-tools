@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">PocketDND</string>
+
+    <!-- Status Labels -->
+    <string name="label_automation_status">Status Otomatisasi</string>
+    <string name="label_dnd_access">Akses Do Not Disturb</string>
+    <string name="label_proximity_sensor">Sensor Proximity</string>
+    <string name="label_screen_status">Status Layar</string>
+    <string name="label_pocket_detection">Deteksi Saku</string>
+    <string name="label_dnd_status">Status DND</string>
+    <string name="label_service_status">Status Layanan</string>
+
+    <!-- Status Values -->
+    <string name="status_active">Aktif</string>
+    <string name="status_inactive">Nonaktif</string>
+    <string name="status_granted">Diberikan</string>
+    <string name="status_not_granted">Belum Diberikan</string>
+    <string name="status_available">Tersedia</string>
+    <string name="status_not_available">Tidak Tersedia</string>
+    <string name="status_screen_on">Menyala</string>
+    <string name="status_screen_off">Mati</string>
+    <string name="status_not_detected">Tidak Terdeteksi</string>
+    <string name="status_possibly_in_pocket">Kemungkinan di Saku</string>
+    <string name="status_in_pocket">Di Saku</string>
+    <string name="status_device_in_use">HP Digunakan</string>
+    <string name="status_dnd_on">DND Aktif</string>
+    <string name="status_dnd_off">DND Nonaktif</string>
+    <string name="status_running">Berjalan</string>
+    <string name="status_stopped">Berhenti</string>
+
+    <!-- Buttons -->
+    <string name="btn_enable_automation">Aktifkan Otomatisasi</string>
+    <string name="btn_disable_automation">Nonaktifkan Otomatisasi</string>
+    <string name="btn_grant_dnd_access">Berikan Akses DND</string>
+    <string name="btn_test_sensor">Uji Sensor</string>
+    <string name="btn_settings">Pengaturan</string>
+    <string name="btn_back">Kembali</string>
+    <string name="btn_open_dnd_settings">Buka Pengaturan DND</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Pengaturan</string>
+    <string name="settings_automation">Otomatisasi DND</string>
+    <string name="settings_automation_desc">Aktifkan pemantauan otomatis untuk mengatur DND</string>
+    <string name="settings_confirmation_duration">Durasi Konfirmasi Deteksi</string>
+    <string name="settings_confirmation_duration_desc">Berapa lama kondisi saku harus konsisten sebelum DND diaktifkan</string>
+    <string name="settings_require_screen_off">Wajibkan Layar Mati</string>
+    <string name="settings_require_screen_off_desc">Layar harus mati sebagai syarat tambahan deteksi saku</string>
+    <string name="settings_show_notification">Tampilkan Notifikasi Layanan</string>
+    <string name="settings_show_notification_desc">Notifikasi permanen saat layanan pemantauan aktif</string>
+    <string name="settings_guide_title">Petunjuk Penggunaan</string>
+    <string name="settings_limitations_title">Keterbatasan Perangkat</string>
+    <string name="settings_seconds">detik</string>
+
+    <!-- Notifications -->
+    <string name="notification_channel_name">Pemantauan PocketDND</string>
+    <string name="notification_channel_desc">Notifikasi saat layanan pemantauan saku aktif</string>
+    <string name="notification_title">PocketDND Aktif</string>
+    <string name="notification_text_monitoring">Memantau kondisi perangkat…</string>
+    <string name="notification_text_pocket_detected">HP terdeteksi di saku — DND aktif</string>
+    <string name="notification_action_stop">Hentikan</string>
+
+    <!-- Messages -->
+    <string name="msg_no_proximity_sensor">Perangkat ini tidak memiliki sensor proximity. Deteksi saku otomatis tidak dapat berfungsi tanpa sensor ini. Anda masih dapat menggunakan fitur DND secara manual.</string>
+    <string name="msg_dnd_access_required">Aplikasi memerlukan akses Do Not Disturb untuk mengubah mode DND secara otomatis. Silakan berikan akses melalui pengaturan sistem.</string>
+    <string name="msg_notification_permission_needed">Izin notifikasi diperlukan untuk menampilkan status layanan pemantauan.</string>
+    <string name="msg_battery_optimization_warning">Beberapa perangkat mungkin menghentikan layanan latar belakang untuk menghemat baterai. Nonaktifkan optimasi baterai untuk PocketDND agar pemantauan tetap berjalan.</string>
+    <string name="msg_dnd_manually_changed">DND diubah secara manual. Otomatisasi tidak akan menimpa perubahan manual Anda.</string>
+    <string name="msg_automation_started">Otomatisasi DND diaktifkan</string>
+    <string name="msg_automation_stopped">Otomatisasi DND dinonaktifkan</string>
+
+    <!-- Guide -->
+    <string name="guide_title">Cara Menggunakan PocketDND</string>
+    <string name="guide_step_1">1. Berikan akses Do Not Disturb melalui pengaturan.</string>
+    <string name="guide_step_2">2. Aktifkan otomatisasi dengan toggle utama.</string>
+    <string name="guide_step_3">3. PocketDND akan memantau sensor proximity dan status layar.</string>
+    <string name="guide_step_4">4. Ketika HP dimasukkan ke saku (layar mati + sensor tertutup), DND akan aktif setelah durasi konfirmasi.</string>
+    <string name="guide_step_5">5. Ketika HP dikeluarkan (layar menyala + sensor terbuka), DND akan dinonaktifkan jika diaktifkan oleh aplikasi.</string>
+    <string name="guide_step_6">6. Perubahan DND manual Anda tidak akan ditimpa oleh aplikasi.</string>
+
+    <!-- Limitations -->
+    <string name="limitations_title">Keterbatasan</string>
+    <string name="limitations_1">• Sensor proximity hanya mendeteksi dekat/jauh, bukan apakah HP benar-benar di saku.</string>
+    <string name="limitations_2">• Beberapa perangkat memiliki sensor proximity dengan jangkauan terbatas.</string>
+    <string name="limitations_3">• Sistem operasi mungkin menghentikan layanan latar belakang pada perangkat tertentu.</string>
+    <string name="limitations_4">• Saat CPU tertidur, callback sensor mungkin tertunda.</string>
+    <string name="limitations_5">• Aplikasi tidak dapat membedakan secara sempurna antara perubahan DND oleh pengguna dan oleh sistem.</string>
+
+    <!-- Sensor Test -->
+    <string name="sensor_test_title">Uji Sensor Proximity</string>
+    <string name="sensor_test_instruction">Tutup bagian atas HP Anda untuk menguji sensor proximity. Nilai sensor akan ditampilkan di bawah.</string>
+    <string name="sensor_test_value">Nilai Sensor: %1$s</string>
+    <string name="sensor_test_max_range">Jangkauan Maksimum: %1$s cm</string>
+    <string name="sensor_test_status_near">Status: Dekat (objek terdeteksi)</string>
+    <string name="sensor_test_status_far">Status: Jauh (tidak ada objek)</string>
+    <string name="sensor_test_close">Tutup</string>
+</resources>

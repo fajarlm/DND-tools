@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108"
+    android:tint="#FFFFFF">
+
+    <!-- Moon icon representing DND / silence -->
+    <path
+        android:fillColor="@android:color/white"
+        android:pathData="M54,24C37.43,24 24,37.43 24,54C24,70.57 37.43,84 54,84C62.28,84 69.72,80.64 75.12,75.24C68.76,78.12 61.56,79.44 54,77.28C40.44,73.56 31.44,60.48 33.12,46.44C34.32,37.08 39.96,29.16 47.76,24.72C49.8,24.24 51.84,24 54,24Z" />
+
+    <!-- Pocket shape -->
+    <path
+        android:fillColor="@android:color/white"
+        android:pathData="M36,60L36,78C36,80.21 37.79,82 40,82L68,82C70.21,82 72,80.21 72,78L72,60"
+        android:strokeWidth="3"
+        android:strokeColor="@android:color/white"
+        android:fillAlpha="0.3" />
+</vector>
