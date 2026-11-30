@@ -19,7 +19,10 @@ import android.util.Log
 class ProximitySensorManager(context: Context) {
 
     private val sensorManager = context.getSystemService(Context.SENSOR_SERVICE) as SensorManager
-    private val proximitySensor: Sensor? = sensorManager.getDefaultSensor(Sensor.TYPE_PROXIMITY)
+    // Prefer wake-up sensor so sensor events are reported even when screen is OFF
+    private val proximitySensor: Sensor? =
+        sensorManager.getDefaultSensor(Sensor.TYPE_PROXIMITY, true)
+            ?: sensorManager.getDefaultSensor(Sensor.TYPE_PROXIMITY)
 
     val isAvailable: Boolean get() = proximitySensor != null
     val maxRange: Float get() = proximitySensor?.maximumRange ?: 0f
@@ -32,8 +35,9 @@ class ProximitySensorManager(context: Context) {
             event ?: return
             if (event.sensor.type == Sensor.TYPE_PROXIMITY) {
                 val distance = event.values[0]
-                val isNear = distance < (proximitySensor?.maximumRange ?: 5f)
-                Log.d(TAG, "Proximity sensor: value=$distance, maxRange=${proximitySensor?.maximumRange}, isNear=$isNear")
+                val maxRange = event.sensor.maximumRange.takeIf { it > 0 } ?: (proximitySensor?.maximumRange ?: 5f)
+                val isNear = distance < maxRange || distance == 0f
+                Log.d(TAG, "Proximity sensor: value=$distance, maxRange=$maxRange, isNear=$isNear")
                 listener?.onProximityChanged(distance, isNear)
             }
         }

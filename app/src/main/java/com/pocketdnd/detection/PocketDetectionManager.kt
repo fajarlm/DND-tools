@@ -8,6 +8,21 @@ import com.pocketdnd.data.PocketState
 import com.pocketdnd.dnd.DndController
 import com.pocketdnd.sensor.ProximitySensorManager
 
+interface DelayScheduler {
+    fun postDelayed(delayMs: Long, runnable: Runnable)
+    fun removeCallbacks(runnable: Runnable)
+}
+
+class DefaultHandlerScheduler : DelayScheduler {
+    private val handler: Handler by lazy { Handler(Looper.getMainLooper()) }
+    override fun postDelayed(delayMs: Long, runnable: Runnable) {
+        handler.postDelayed(runnable, delayMs)
+    }
+    override fun removeCallbacks(runnable: Runnable) {
+        handler.removeCallbacks(runnable)
+    }
+}
+
 /**
  * Core detection engine that determines when the device is in a pocket
  * and manages DND activation/deactivation accordingly.
@@ -44,9 +59,10 @@ import com.pocketdnd.sensor.ProximitySensorManager
  * - Screen off + far → likely on table
  */
 class PocketDetectionManager(
-    private val dndController: DndController
+    private val dndController: DndController,
+    private val scheduler: DelayScheduler = DefaultHandlerScheduler()
 ) {
-    private val handler = Handler(Looper.getMainLooper())
+
 
     private var currentState = PocketState.IDLE
     private var isScreenOn = true
@@ -169,13 +185,13 @@ class PocketDetectionManager(
             }
         }
 
-        handler.postDelayed(pocketConfirmationRunnable!!, delayMs)
+        scheduler.postDelayed(delayMs, pocketConfirmationRunnable!!)
         Log.d(TAG, "Pocket confirmation started, will confirm in ${delayMs}ms")
     }
 
     private fun cancelPocketConfirmation() {
         pocketConfirmationRunnable?.let {
-            handler.removeCallbacks(it)
+            scheduler.removeCallbacks(it)
             pocketConfirmationRunnable = null
             Log.d(TAG, "Pocket confirmation cancelled")
         }
@@ -198,15 +214,15 @@ class PocketDetectionManager(
             }
         }
 
-        handler.postDelayed(outOfPocketConfirmationRunnable!!, outOfPocketConfirmationMs)
+        scheduler.postDelayed(outOfPocketConfirmationMs, outOfPocketConfirmationRunnable!!)
         Log.d(TAG, "Out-of-pocket confirmation started, will confirm in ${outOfPocketConfirmationMs}ms")
     }
 
     private fun cancelOutOfPocketConfirmation() {
         outOfPocketConfirmationRunnable?.let {
-            handler.removeCallbacks(it)
+            scheduler.removeCallbacks(it)
             outOfPocketConfirmationRunnable = null
-            Log.d(TAG, "Out-of-pocket confirmation cancelled")
+            Log.d(TAG, "Out-of-pocket cancelled")
         }
     }
 

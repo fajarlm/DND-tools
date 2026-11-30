@@ -35,6 +35,27 @@ import org.mockito.kotlin.whenever
  */
 class PocketDetectionManagerTest {
 
+    class TestScheduler : DelayScheduler {
+        val tasks = mutableListOf<Pair<Long, Runnable>>()
+        var currentTime = 0L
+
+        override fun postDelayed(delayMs: Long, runnable: Runnable) {
+            tasks.add(Pair(currentTime + delayMs, runnable))
+        }
+
+        override fun removeCallbacks(runnable: Runnable) {
+            tasks.removeAll { it.second == runnable }
+        }
+
+        fun advanceTimeBy(ms: Long) {
+            currentTime += ms
+            val toRun = tasks.filter { it.first <= currentTime }.sortedBy { it.first }
+            tasks.removeAll(toRun)
+            toRun.forEach { it.second.run() }
+        }
+    }
+
+    private lateinit var testScheduler: TestScheduler
     private lateinit var dndController: DndController
     private lateinit var detectionManager: PocketDetectionManager
     private var lastState: PocketState? = null
@@ -53,7 +74,8 @@ class PocketDetectionManagerTest {
     @Before
     fun setup() {
         dndController = mock(DndController::class.java)
-        detectionManager = PocketDetectionManager(dndController)
+        testScheduler = TestScheduler()
+        detectionManager = PocketDetectionManager(dndController, testScheduler)
         detectionManager.setListener(testListener)
         detectionManager.updateSettings(AppSettings(
             isAutomationEnabled = true,
@@ -180,5 +202,67 @@ class PocketDetectionManagerTest {
 
         // Verify it can be called without error
         assertEquals(PocketState.IDLE, detectionManager.state)
+    }
+
+    @Test
+    fun `simulation - in pocket for 1 minute activates DND and taking it out deactivates after 2 seconds`() {
+        whenever(dndController.activateDnd()).thenReturn(true)
+        whenever(dndController.deactivateDnd(anyBoolean())).thenReturn(true)
+
+        // 1. User locks screen and puts phone into pocket
+        detectionManager.onScreenStateChanged(false)
+        detectionManager.onProximityChanged(true)
+        assertEquals(PocketState.POSSIBLY_IN_POCKET, detectionManager.state)
+
+        // 2. Before 5s, DND is NOT active yet
+        testScheduler.advanceTimeBy(4000)
+        assertEquals(PocketState.POSSIBLY_IN_POCKET, detectionManager.state)
+        verify(dndController, never()).activateDnd()
+
+        // 3. At 5s, DND is ACTIVATED
+        testScheduler.advanceTimeBy(1000)
+        assertEquals(PocketState.IN_POCKET, detectionManager.state)
+        verify(dndController).activateDnd()
+
+        // 4. Phone stays in pocket for the rest of 1 minute (55 more seconds)
+        testScheduler.advanceTimeBy(55000)
+        assertEquals(PocketState.IN_POCKET, detectionManager.state)
+
+        // 5. User takes phone out of pocket to check: sensor is FAR and screen turns ON
+        detectionManager.onProximityChanged(false)
+        detectionManager.onScreenStateChanged(true)
+        assertEquals(PocketState.POSSIBLY_OUT_OF_POCKET, detectionManager.state)
+
+        // 6. Within 2 seconds, DND is STILL active (waiting for confirmation)
+        testScheduler.advanceTimeBy(1000)
+        assertEquals(PocketState.POSSIBLY_OUT_OF_POCKET, detectionManager.state)
+        verify(dndController, never()).deactivateDnd(anyBoolean())
+
+        // 7. Exactly at 2 seconds out of pocket, DND is AUTOMATICALLY DEACTIVATED!
+        testScheduler.advanceTimeBy(1000)
+        assertEquals(PocketState.DEVICE_IN_USE, detectionManager.state)
+        verify(dndController).deactivateDnd()
+    }
+
+    @Test
+    fun `simulation - sensor flicker in pocket resets the 5-second timer`() {
+        // User puts phone in pocket
+        detectionManager.onScreenStateChanged(false)
+        detectionManager.onProximityChanged(true)
+        assertEquals(PocketState.POSSIBLY_IN_POCKET, detectionManager.state)
+
+        // After 3 seconds, fabric shifts and sensor reports FAR briefly
+        testScheduler.advanceTimeBy(3000)
+        detectionManager.onProximityChanged(false)
+        assertEquals(PocketState.IDLE, detectionManager.state) // Confirmation cancelled!
+
+        // Sensor becomes NEAR again
+        detectionManager.onProximityChanged(true)
+        assertEquals(PocketState.POSSIBLY_IN_POCKET, detectionManager.state)
+
+        // 3 seconds later (total 6s from start), DND is still NOT active because timer reset!
+        testScheduler.advanceTimeBy(3000)
+        assertEquals(PocketState.POSSIBLY_IN_POCKET, detectionManager.state)
+        verify(dndController, never()).activateDnd()
     }
 }
