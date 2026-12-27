@@ -3,19 +3,28 @@
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
-    android:viewportHeight="108"
-    android:tint="#FFFFFF">
+    android:viewportHeight="108">
 
-    <!-- Moon icon representing DND / silence -->
+    <!-- Minimal geometric pocket outline -->
     <path
-        android:fillColor="@android:color/white"
-        android:pathData="M54,24C37.43,24 24,37.43 24,54C24,70.57 37.43,84 54,84C62.28,84 69.72,80.64 75.12,75.24C68.76,78.12 61.56,79.44 54,77.28C40.44,73.56 31.44,60.48 33.12,46.44C34.32,37.08 39.96,29.16 47.76,24.72C49.8,24.24 51.84,24 54,24Z" />
+        android:pathData="M34,34 L74,34 L74,64 C74,73.94 65.94,82 56,82 L52,82 C42.06,82 34,73.94 34,64 Z"
+        android:strokeWidth="3.5"
+        android:strokeColor="#F4F2EC"
+        android:fillColor="#00000000" />
 
-    <!-- Pocket shape -->
+    <!-- Pocket lip line -->
     <path
-        android:fillColor="@android:color/white"
-        android:pathData="M36,60L36,78C36,80.21 37.79,82 40,82L68,82C70.21,82 72,80.21 72,78L72,60"
-        android:strokeWidth="3"
-        android:strokeColor="@android:color/white"
-        android:fillAlpha="0.3" />
+        android:pathData="M34,46 L74,46"
+        android:strokeWidth="2.5"
+        android:strokeColor="#262626" />
+
+    <!-- Crescent moon representing Do Not Disturb inside pocket -->
+    <path
+        android:fillColor="#F4F2EC"
+        android:pathData="M56.5,54 C52.2,54 48.5,57.1 47.7,61.3 C47.3,63.4 47.8,65.5 48.8,67.3 C50.5,70.2 53.6,72 57.1,72 C60.5,72 63.6,70.2 65.3,67.3 C63.8,68 62.1,68.3 60.4,68.1 C55.9,67.5 52.8,63.4 53.4,58.9 C53.7,56.9 54.9,55.2 56.5,54 Z" />
+
+    <!-- Single Braun Signal Orange hardware indicator dot -->
+    <path
+        android:fillColor="#E84E27"
+        android:pathData="M67,38 m-3.5,0 a3.5,3.5 0 1,0 7,0 a3.5,3.5 0 1,0 -7,0" />
 </vector>

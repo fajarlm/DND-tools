@@ -1,8 +1,14 @@
 package com.pocketdnd.ui.screens
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,26 +17,22 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
-import androidx.compose.material.icons.filled.HelpOutline
-import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.Remove
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material3.Divider
+import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -39,14 +41,24 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.pocketdnd.data.AppSettings
+import com.pocketdnd.ui.components.HardwareToggle
 import com.pocketdnd.ui.components.SectionHeader
-import com.pocketdnd.ui.theme.*
+import com.pocketdnd.ui.theme.Ash
+import com.pocketdnd.ui.theme.Chalk
+import com.pocketdnd.ui.theme.Hairline
+import com.pocketdnd.ui.theme.HairlineStrong
+import com.pocketdnd.ui.theme.InstrumentType
+import com.pocketdnd.ui.theme.JetBrainsMono
+import com.pocketdnd.ui.theme.Obsidian
+import com.pocketdnd.ui.theme.Recessed
+import com.pocketdnd.ui.theme.SignalOrange
+import com.pocketdnd.ui.theme.Stone
+import java.util.Locale
 
 @Composable
 fun SettingsScreen(
@@ -65,267 +77,244 @@ fun SettingsScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(DarkBackground)
+            .background(Obsidian)
+            .statusBarsPadding()
+            .navigationBarsPadding()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp)
-            .padding(top = 48.dp, bottom = 24.dp)
     ) {
-        // Header with back button
+        // Top bar
         Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp, vertical = 16.dp),
             verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.fillMaxWidth()
+            horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            IconButton(
-                onClick = onBack,
-                modifier = Modifier
-                    .size(44.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(DarkCard)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(
+                    modifier = Modifier
+                        .size(42.dp)
+                        .clip(RoundedCornerShape(6.dp))
+                        .background(Obsidian)
+                        .border(
+                            width = 1.dp,
+                            color = Hairline,
+                            shape = RoundedCornerShape(6.dp)
+                        )
+                        .clickable(onClick = onBack),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                        contentDescription = "Kembali",
+                        tint = Chalk,
+                        modifier = Modifier.size(18.dp)
+                    )
+                }
+
+                Spacer(modifier = Modifier.width(14.dp))
+
+                Column {
+                    Text(
+                        text = "Pengaturan",
+                        style = InstrumentType.Wordmark
+                    )
+                    Spacer(modifier = Modifier.height(1.dp))
+                    Text(
+                        text = "KONFIGURASI",
+                        style = InstrumentType.MicroLabel
+                    )
+                }
+            }
+
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                Icon(
-                    imageVector = Icons.Default.ArrowBack,
-                    contentDescription = "Kembali",
-                    tint = TextSecondary
+                Box(
+                    modifier = Modifier
+                        .size(6.dp)
+                        .clip(CircleShape)
+                        .background(if (settings.isAutomationEnabled) SignalOrange else Ash)
+                )
+                Text(
+                    text = if (settings.isAutomationEnabled) "AKTIF" else "NONAKTIF",
+                    style = InstrumentType.MicroLabel,
+                    color = if (settings.isAutomationEnabled) Chalk else Ash
                 )
             }
-            Spacer(modifier = Modifier.width(16.dp))
-            Text(
-                text = "Pengaturan",
-                style = MaterialTheme.typography.headlineLarge,
-                color = TextPrimary
-            )
         }
 
-        Spacer(modifier = Modifier.height(32.dp))
+        HorizontalDivider(thickness = 1.dp, color = Hairline)
 
-        // Automation Settings
-        SectionHeader(title = "OTOMATISASI")
-        Spacer(modifier = Modifier.height(16.dp))
+        // 01 / Automation
+        SectionHeader(title = "01 / OTOMATISASI")
 
-        SettingsSwitch(
+        SettingsToggleRow(
             title = "Otomatisasi DND",
-            description = "Aktifkan pemantauan otomatis untuk mengatur DND",
+            description = "Aktifkan pemantauan otomatis sensor",
             checked = settings.isAutomationEnabled,
             onCheckedChange = onAutomationChanged,
             enabled = isDndAccessGranted
         )
 
-        Spacer(modifier = Modifier.height(16.dp))
+        // Confirmation Duration stepper + accurate tick scale
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp, vertical = 18.dp)
+        ) {
+            Text(
+                text = "Durasi Konfirmasi",
+                style = MaterialTheme.typography.titleMedium,
+                color = Chalk
+            )
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                text = "Jeda sebelum DND diaktifkan saat kondisi saku terpenuhi",
+                style = MaterialTheme.typography.bodySmall,
+                color = Stone
+            )
 
-        // Confirmation duration
-        SettingsCard {
-            Column {
-                Text(
-                    text = "Durasi Konfirmasi Deteksi",
-                    style = MaterialTheme.typography.titleMedium,
-                    color = TextPrimary
-                )
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text = "Berapa lama kondisi saku harus konsisten sebelum DND diaktifkan",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = TextMuted
-                )
-                Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(16.dp))
 
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.Center,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    IconButton(
-                        onClick = {
-                            if (settings.confirmationDurationSeconds > 1) {
-                                onConfirmationDurationChanged(settings.confirmationDurationSeconds - 1)
-                            }
-                        },
-                        modifier = Modifier
-                            .size(40.dp)
-                            .clip(RoundedCornerShape(10.dp))
-                            .background(DarkSurfaceVariant)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Remove,
-                            contentDescription = "Kurangi",
-                            tint = TextPrimary
-                        )
+            // Recessed stepper strip
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(8.dp))
+                    .background(Recessed)
+                    .border(width = 1.dp, color = Hairline, shape = RoundedCornerShape(8.dp))
+                    .padding(10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                StepperButton(
+                    icon = Icons.Default.Remove,
+                    contentDescription = "Kurangi durasi",
+                    enabled = settings.confirmationDurationSeconds > 1,
+                    onClick = {
+                        onConfirmationDurationChanged(settings.confirmationDurationSeconds - 1)
                     }
+                )
 
-                    Spacer(modifier = Modifier.width(24.dp))
-
+                Row(verticalAlignment = Alignment.Bottom) {
                     Text(
-                        text = "${settings.confirmationDurationSeconds}",
-                        style = MaterialTheme.typography.displayMedium.copy(
-                            brush = Brush.horizontalGradient(
-                                colors = listOf(GradientStart, GradientEnd)
-                            )
+                        text = String.format(Locale.US, "%02d", settings.confirmationDurationSeconds),
+                        style = InstrumentType.TelemetryLg.copy(
+                            fontSize = 26.sp,
+                            fontFamily = JetBrainsMono
                         ),
-                        fontWeight = FontWeight.Bold
+                        color = Chalk
                     )
-
                     Spacer(modifier = Modifier.width(8.dp))
-
                     Text(
-                        text = "detik",
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = TextMuted
+                        text = "DETIK",
+                        style = InstrumentType.MicroLabel,
+                        color = Ash,
+                        modifier = Modifier.padding(bottom = 5.dp)
                     )
-
-                    Spacer(modifier = Modifier.width(24.dp))
-
-                    IconButton(
-                        onClick = {
-                            if (settings.confirmationDurationSeconds < 30) {
-                                onConfirmationDurationChanged(settings.confirmationDurationSeconds + 1)
-                            }
-                        },
-                        modifier = Modifier
-                            .size(40.dp)
-                            .clip(RoundedCornerShape(10.dp))
-                            .background(DarkSurfaceVariant)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Add,
-                            contentDescription = "Tambah",
-                            tint = TextPrimary
-                        )
-                    }
                 }
+
+                StepperButton(
+                    icon = Icons.Default.Add,
+                    contentDescription = "Tambah durasi",
+                    enabled = settings.confirmationDurationSeconds < 30,
+                    onClick = {
+                        onConfirmationDurationChanged(settings.confirmationDurationSeconds + 1)
+                    }
+                )
             }
+
+            Spacer(modifier = Modifier.height(14.dp))
+
+            // Accurate 1..30s tick-mark scale with live SignalOrange marker
+            DurationTickScale(
+                valueSeconds = settings.confirmationDurationSeconds,
+                onSelect = onConfirmationDurationChanged
+            )
         }
 
-        Spacer(modifier = Modifier.height(24.dp))
+        HorizontalDivider(thickness = 1.dp, color = Hairline)
 
-        // Detection Settings
-        SectionHeader(title = "DETEKSI")
-        Spacer(modifier = Modifier.height(16.dp))
+        // 02 / Detection & Notification
+        SectionHeader(title = "02 / DETEKSI & NOTIFIKASI")
 
-        SettingsSwitch(
+        SettingsToggleRow(
             title = "Wajibkan Layar Mati",
-            description = "Layar harus mati sebagai syarat tambahan deteksi saku",
+            description = "Layar harus mati sebagai syarat deteksi saku",
             checked = settings.requireScreenOff,
             onCheckedChange = onRequireScreenOffChanged
         )
 
-        Spacer(modifier = Modifier.height(24.dp))
-
-        // Notification Settings
-        SectionHeader(title = "NOTIFIKASI")
-        Spacer(modifier = Modifier.height(16.dp))
-
-        SettingsSwitch(
-            title = "Tampilkan Notifikasi Layanan",
-            description = "Notifikasi permanen saat layanan pemantauan aktif",
+        SettingsToggleRow(
+            title = "Notifikasi Layanan",
+            description = "Tampilkan notifikasi permanen saat pemantauan aktif",
             checked = settings.showServiceNotification,
             onCheckedChange = onShowNotificationChanged
         )
 
-        Spacer(modifier = Modifier.height(24.dp))
+        // 03 / Reference accordions
+        SectionHeader(title = "03 / REFERENSI")
 
-        // Info section
-        SectionHeader(title = "INFORMASI")
-        Spacer(modifier = Modifier.height(16.dp))
-
-        // Guide
-        SettingsExpandable(
+        AccordionRow(
             title = "Petunjuk Penggunaan",
-            icon = Icons.Default.HelpOutline,
             isExpanded = showGuide,
             onToggle = { showGuide = !showGuide }
         ) {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                GuideStep("1. Berikan akses Do Not Disturb melalui pengaturan.")
-                GuideStep("2. Aktifkan otomatisasi dengan toggle utama.")
-                GuideStep("3. PocketDND akan memantau sensor proximity dan status layar.")
-                GuideStep("4. Ketika HP dimasukkan ke saku (layar mati + sensor tertutup), DND akan aktif setelah durasi konfirmasi.")
-                GuideStep("5. Ketika HP dikeluarkan (layar menyala + sensor terbuka), DND akan dinonaktifkan jika diaktifkan oleh aplikasi.")
-                GuideStep("6. Perubahan DND manual Anda tidak akan ditimpa oleh aplikasi.")
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                GuideItem("01", "Berikan akses Do Not Disturb melalui pengaturan sistem.")
+                GuideItem("02", "Aktifkan otomatisasi dengan tombol utama di layar awal.")
+                GuideItem("03", "PocketDND memantau sensor proximity dan status layar secara berkala.")
+                GuideItem("04", "Saat HP di saku (layar mati + sensor dekat), DND aktif setelah jeda konfirmasi.")
+                GuideItem("05", "Saat HP dikeluarkan (layar menyala + sensor jauh), DND dinonaktifkan kembali.")
+                GuideItem("06", "Perubahan DND manual Anda tidak akan ditimpa oleh aplikasi.")
             }
         }
 
-        Spacer(modifier = Modifier.height(12.dp))
-
-        // Limitations
-        SettingsExpandable(
+        AccordionRow(
             title = "Keterbatasan Perangkat",
-            icon = Icons.Default.Warning,
             isExpanded = showLimitations,
             onToggle = { showLimitations = !showLimitations }
         ) {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                LimitationItem("Sensor proximity hanya mendeteksi dekat/jauh, bukan apakah HP benar-benar di saku.")
-                LimitationItem("Beberapa perangkat memiliki sensor proximity dengan jangkauan terbatas.")
-                LimitationItem("Sistem operasi mungkin menghentikan layanan latar belakang pada perangkat tertentu.")
-                LimitationItem("Saat CPU tertidur, callback sensor mungkin tertunda.")
-                LimitationItem("Aplikasi tidak dapat membedakan secara sempurna antara perubahan DND oleh pengguna dan oleh sistem.")
-                LimitationItem("Pada beberapa produsen (Xiaomi, OPPO, Vivo, Samsung), perlu menonaktifkan optimasi baterai untuk PocketDND agar layanan tetap berjalan.")
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                LimitationItem("Sensor proximity hanya mendeteksi dekat/jauh, bukan konteks saku secara mutlak.")
+                LimitationItem("Beberapa perangkat memakai sensor virtual dengan jangkauan terbatas.")
+                LimitationItem("Optimasi baterai agresif (Xiaomi, OPPO, Vivo, Samsung) dapat menghentikan layanan.")
+                LimitationItem("Nonaktifkan pembatasan baterai untuk PocketDND jika layanan berhenti sendiri.")
+                LimitationItem("Saat CPU masuk deep sleep, laporan sensor bisa tertunda beberapa detik.")
             }
         }
 
-        Spacer(modifier = Modifier.height(32.dp))
+        Spacer(modifier = Modifier.height(36.dp))
 
-        // App info
-        Box(
-            modifier = Modifier.fillMaxWidth(),
-            contentAlignment = Alignment.Center
-        ) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(
-                    text = "PocketDND v1.0.0",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = TextMuted
-                )
-                Text(
-                    text = "Kontrol DND Otomatis untuk Android",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = TextMuted
-                )
-            }
-        }
+        // Footer metadata
+        Text(
+            text = "POCKETDND · v1.0.1 · KONTROL DND OTOMATIS",
+            style = InstrumentType.MicroLabel,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp),
+            color = Ash
+        )
 
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(28.dp))
     }
 }
 
 @Composable
-private fun SettingsCard(
-    modifier: Modifier = Modifier,
-    content: @Composable () -> Unit
-) {
-    Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
-            .background(
-                Brush.verticalGradient(
-                    colors = listOf(
-                        DarkCard.copy(alpha = 0.8f),
-                        DarkCardElevated.copy(alpha = 0.6f)
-                    )
-                )
-            )
-            .border(
-                width = 1.dp,
-                color = DarkSurfaceVariant.copy(alpha = 0.5f),
-                shape = RoundedCornerShape(16.dp)
-            )
-            .padding(20.dp)
-    ) {
-        content()
-    }
-}
-
-@Composable
-private fun SettingsSwitch(
+private fun SettingsToggleRow(
     title: String,
     description: String,
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
     enabled: Boolean = true
 ) {
-    SettingsCard {
+    Column(modifier = Modifier.fillMaxWidth()) {
         Row(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp, vertical = 16.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -333,103 +322,207 @@ private fun SettingsSwitch(
                 Text(
                     text = title,
                     style = MaterialTheme.typography.titleMedium,
-                    color = if (enabled) TextPrimary else TextMuted
+                    color = if (enabled) Chalk else Ash
                 )
-                Spacer(modifier = Modifier.height(4.dp))
+                Spacer(modifier = Modifier.height(3.dp))
                 Text(
                     text = description,
                     style = MaterialTheme.typography.bodySmall,
-                    color = TextMuted
+                    color = Stone
                 )
             }
             Spacer(modifier = Modifier.width(16.dp))
-            Switch(
+            HardwareToggle(
                 checked = checked,
-                onCheckedChange = { if (enabled) onCheckedChange(it) },
-                enabled = enabled,
-                colors = SwitchDefaults.colors(
-                    checkedThumbColor = StatusGreen,
-                    checkedTrackColor = StatusGreen.copy(alpha = 0.3f),
-                    uncheckedThumbColor = TextMuted,
-                    uncheckedTrackColor = DarkSurfaceVariant,
-                    uncheckedBorderColor = DarkSurfaceVariant
-                )
+                onCheckedChange = onCheckedChange,
+                enabled = enabled
             )
+        }
+        HorizontalDivider(thickness = 1.dp, color = Hairline)
+    }
+}
+
+@Composable
+private fun StepperButton(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    contentDescription: String,
+    enabled: Boolean,
+    onClick: () -> Unit
+) {
+    Box(
+        modifier = Modifier
+            .alpha(if (enabled) 1f else 0.35f)
+            .size(40.dp)
+            .clip(RoundedCornerShape(6.dp))
+            .background(Obsidian)
+            .border(width = 1.dp, color = HairlineStrong, shape = RoundedCornerShape(6.dp))
+            .clickable(enabled = enabled, onClick = onClick),
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = contentDescription,
+            tint = Chalk,
+            modifier = Modifier.size(18.dp)
+        )
+    }
+}
+
+@Composable
+private fun DurationTickScale(
+    valueSeconds: Int,
+    onSelect: (Int) -> Unit
+) {
+    val clamped = valueSeconds.coerceIn(1, 30)
+
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(20.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.Bottom
+        ) {
+            for (sec in 1..30) {
+                val isSelected = sec == clamped
+                val isMajor = sec == 1 || sec % 5 == 0
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(20.dp)
+                        .clickable(
+                            interactionSource = remember { MutableInteractionSource() },
+                            indication = null
+                        ) { onSelect(sec) },
+                    contentAlignment = Alignment.BottomCenter
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .width(if (isSelected) 2.dp else 1.dp)
+                            .height(
+                                when {
+                                    isSelected -> 16.dp
+                                    isMajor -> 10.dp
+                                    else -> 5.dp
+                                }
+                            )
+                            .background(
+                                when {
+                                    isSelected -> SignalOrange
+                                    isMajor -> Stone
+                                    else -> HairlineStrong
+                                }
+                            )
+                    )
+                }
+            }
+        }
+
+        Spacer(modifier = Modifier.height(6.dp))
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Text(text = "01S", style = InstrumentType.MicroLabel)
+            Text(
+                text = String.format(Locale.US, "%02dS AKTIF", clamped),
+                style = InstrumentType.MicroLabel,
+                color = SignalOrange
+            )
+            Text(text = "30S", style = InstrumentType.MicroLabel)
         }
     }
 }
 
 @Composable
-private fun SettingsExpandable(
+private fun AccordionRow(
     title: String,
-    icon: ImageVector,
     isExpanded: Boolean,
     onToggle: () -> Unit,
     content: @Composable () -> Unit
 ) {
-    SettingsCard(
-        modifier = Modifier.clickable { onToggle() }
-    ) {
-        Column {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        imageVector = icon,
-                        contentDescription = null,
-                        tint = Purple40,
-                        modifier = Modifier.size(20.dp)
-                    )
-                    Spacer(modifier = Modifier.width(12.dp))
-                    Text(
-                        text = title,
-                        style = MaterialTheme.typography.titleMedium,
-                        color = TextPrimary
-                    )
-                }
-                Icon(
-                    imageVector = Icons.Default.Info,
-                    contentDescription = null,
-                    tint = TextMuted,
-                    modifier = Modifier.size(18.dp)
-                )
-            }
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable(onClick = onToggle)
+                .padding(horizontal = 20.dp, vertical = 18.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleMedium,
+                color = Chalk
+            )
+            Icon(
+                imageVector = if (isExpanded) Icons.Default.Remove else Icons.Default.Add,
+                contentDescription = if (isExpanded) "Tutup" else "Buka",
+                tint = if (isExpanded) SignalOrange else Stone,
+                modifier = Modifier.size(18.dp)
+            )
+        }
 
-            if (isExpanded) {
-                Spacer(modifier = Modifier.height(16.dp))
-                HorizontalDivider(color = DarkSurfaceVariant.copy(alpha = 0.5f))
-                Spacer(modifier = Modifier.height(16.dp))
+        AnimatedVisibility(
+            visible = isExpanded,
+            enter = expandVertically() + fadeIn(),
+            exit = shrinkVertically() + fadeOut()
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(Recessed)
+                    .padding(horizontal = 20.dp, vertical = 16.dp)
+            ) {
                 content()
             }
         }
+
+        HorizontalDivider(thickness = 1.dp, color = Hairline)
     }
 }
 
 @Composable
-private fun GuideStep(text: String) {
-    Text(
-        text = text,
-        style = MaterialTheme.typography.bodyMedium,
-        color = TextSecondary
-    )
+private fun GuideItem(index: String, text: String) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.Top
+    ) {
+        Text(
+            text = index,
+            style = InstrumentType.MicroLabel,
+            color = Ash,
+            modifier = Modifier
+                .width(28.dp)
+                .padding(top = 3.dp)
+        )
+        Text(
+            text = text,
+            style = MaterialTheme.typography.bodyMedium,
+            color = Stone,
+            modifier = Modifier.weight(1f)
+        )
+    }
 }
 
 @Composable
 private fun LimitationItem(text: String) {
-    Row {
-        Text(
-            text = "•",
-            style = MaterialTheme.typography.bodyMedium,
-            color = StatusYellow
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.Top
+    ) {
+        Box(
+            modifier = Modifier
+                .padding(top = 7.dp)
+                .size(4.dp)
+                .background(SignalOrange)
         )
-        Spacer(modifier = Modifier.width(8.dp))
+        Spacer(modifier = Modifier.width(12.dp))
         Text(
             text = text,
             style = MaterialTheme.typography.bodyMedium,
-            color = TextSecondary,
+            color = Stone,
             modifier = Modifier.weight(1f)
         )
     }

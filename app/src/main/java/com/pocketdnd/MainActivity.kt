@@ -35,7 +35,7 @@ class MainActivity : ComponentActivity() {
 
     private val notificationPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
-    ) { isGranted ->
+    ) { _ ->
         viewModel.refreshStatus()
     }
 
@@ -79,26 +79,26 @@ class MainActivity : ComponentActivity() {
                     enterTransition = {
                         slideIntoContainer(
                             AnimatedContentTransitionScope.SlideDirection.Left,
-                            animationSpec = tween(300)
-                        ) + fadeIn(tween(300))
+                            animationSpec = tween(180)
+                        ) + fadeIn(tween(140))
                     },
                     exitTransition = {
                         slideOutOfContainer(
                             AnimatedContentTransitionScope.SlideDirection.Left,
-                            animationSpec = tween(300)
-                        ) + fadeOut(tween(300))
+                            animationSpec = tween(180)
+                        ) + fadeOut(tween(140))
                     },
                     popEnterTransition = {
                         slideIntoContainer(
                             AnimatedContentTransitionScope.SlideDirection.Right,
-                            animationSpec = tween(300)
-                        ) + fadeIn(tween(300))
+                            animationSpec = tween(180)
+                        ) + fadeIn(tween(140))
                     },
                     popExitTransition = {
                         slideOutOfContainer(
                             AnimatedContentTransitionScope.SlideDirection.Right,
-                            animationSpec = tween(300)
-                        ) + fadeOut(tween(300))
+                            animationSpec = tween(180)
+                        ) + fadeOut(tween(140))
                     }
                 ) {
                     composable("home") {

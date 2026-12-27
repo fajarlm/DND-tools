@@ -2,40 +2,21 @@ package com.pocketdnd.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Primary palette — deep indigo-violet
-val Purple80 = Color(0xFFD0BCFF)
-val Purple40 = Color(0xFF7B61FF)
-val PurpleDeep = Color(0xFF5B3FE4)
+// Matte carbon hardware palette (Dieter Rams / Braun × Nothing OS)
+val Obsidian = Color(0xFF0C0C0C)       // Primary matte canvas
+val Recessed = Color(0xFF141414)       // Recessed instrument panel
+val Pressed = Color(0xFF1D1D1C)        // Subtle interactive fill
+val Hairline = Color(0xFF262626)       // 1dp structural divider
+val HairlineStrong = Color(0xFF3A3A37) // Outlined button / track border
 
-// Accent — vibrant teal
-val Teal80 = Color(0xFF80F0D0)
-val Teal40 = Color(0xFF00D9A6)
+// Ink hierarchy — warm chalk & stone neutrals
+val Chalk = Color(0xFFF4F2EC)          // Primary text & inverted active fill
+val Stone = Color(0xFF9A9891)          // Secondary copy & descriptions
+val Ash = Color(0xFF66645F)            // Uppercase indices & muted metadata
 
-// Surface / Background — dark mode palette
-val DarkBackground = Color(0xFF0F1123)
-val DarkSurface = Color(0xFF1A1B2E)
-val DarkSurfaceVariant = Color(0xFF252740)
-val DarkCard = Color(0xFF1E2038)
-val DarkCardElevated = Color(0xFF272A45)
+// Single deliberate signal accent (Braun Signal Orange)
+val SignalOrange = Color(0xFFE84E27)
 
-// Status colors
-val StatusGreen = Color(0xFF4ADE80)
-val StatusRed = Color(0xFFFF6B6B)
-val StatusYellow = Color(0xFFFFD93D)
-val StatusBlue = Color(0xFF60A5FA)
-val StatusOrange = Color(0xFFFFA94D)
-
-// Text
-val TextPrimary = Color(0xFFEEEFF5)
-val TextSecondary = Color(0xFF9DA3BF)
-val TextMuted = Color(0xFF6B7196)
-
-// Gradients
-val GradientStart = Color(0xFF7B61FF)
-val GradientEnd = Color(0xFF00D9A6)
-
-val GradientDangerStart = Color(0xFFFF6B6B)
-val GradientDangerEnd = Color(0xFFFF8E53)
-
-val GradientSuccessStart = Color(0xFF4ADE80)
-val GradientSuccessEnd = Color(0xFF00D9A6)
+// Minimal semantic tones (strictly for tiny indicator dots / compact state flags)
+val SignalSage = Color(0xFF5EBA7D)
+val SignalAmber = Color(0xFFD99B26)

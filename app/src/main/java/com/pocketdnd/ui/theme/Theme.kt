@@ -1,7 +1,6 @@
 package com.pocketdnd.ui.theme
 
 import android.app.Activity
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
@@ -10,35 +9,36 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 
-private val DarkColorScheme = darkColorScheme(
-    primary = Purple40,
-    secondary = Teal40,
-    tertiary = Teal80,
-    background = DarkBackground,
-    surface = DarkSurface,
-    surfaceVariant = DarkSurfaceVariant,
-    onPrimary = TextPrimary,
-    onSecondary = DarkBackground,
-    onTertiary = DarkBackground,
-    onBackground = TextPrimary,
-    onSurface = TextPrimary,
-    onSurfaceVariant = TextSecondary,
-    outline = DarkSurfaceVariant,
-    outlineVariant = DarkCard
+private val InstrumentDarkScheme = darkColorScheme(
+    primary = SignalOrange,
+    onPrimary = Obsidian,
+    secondary = Chalk,
+    onSecondary = Obsidian,
+    tertiary = Stone,
+    onTertiary = Obsidian,
+    background = Obsidian,
+    onBackground = Chalk,
+    surface = Obsidian,
+    onSurface = Chalk,
+    surfaceVariant = Recessed,
+    onSurfaceVariant = Stone,
+    outline = Hairline,
+    outlineVariant = HairlineStrong,
+    error = SignalOrange,
+    onError = Obsidian
 )
 
 @Composable
 fun PocketDNDTheme(
     content: @Composable () -> Unit
 ) {
-    val colorScheme = DarkColorScheme
     val view = LocalView.current
 
     if (!view.isInEditMode) {
         SideEffect {
             val window = (view.context as Activity).window
-            window.statusBarColor = DarkBackground.toArgb()
-            window.navigationBarColor = DarkBackground.toArgb()
+            window.statusBarColor = Obsidian.toArgb()
+            window.navigationBarColor = Obsidian.toArgb()
             WindowCompat.getInsetsController(window, view).apply {
                 isAppearanceLightStatusBars = false
                 isAppearanceLightNavigationBars = false
@@ -47,7 +47,7 @@ fun PocketDNDTheme(
     }
 
     MaterialTheme(
-        colorScheme = colorScheme,
+        colorScheme = InstrumentDarkScheme,
         typography = Typography,
         content = content
     )

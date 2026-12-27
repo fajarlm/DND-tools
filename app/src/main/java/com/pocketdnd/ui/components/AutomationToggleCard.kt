@@ -1,41 +1,46 @@
 package com.pocketdnd.ui.components
 
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.scale
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.pocketdnd.ui.theme.*
+import com.pocketdnd.ui.theme.Ash
+import com.pocketdnd.ui.theme.Chalk
+import com.pocketdnd.ui.theme.Hairline
+import com.pocketdnd.ui.theme.HairlineStrong
+import com.pocketdnd.ui.theme.InstrumentType
+import com.pocketdnd.ui.theme.Obsidian
+import com.pocketdnd.ui.theme.Recessed
+import com.pocketdnd.ui.theme.SignalOrange
+import com.pocketdnd.ui.theme.Stone
 
 /**
- * Hero section with the main automation toggle.
- * Features a pulsing glow effect when automation is active.
+ * Primary hardware control zone placed flat on the obsidian canvas.
+ * No gradients, no glow orbs, no pulsing scale — active state signals via
+ * a crisp square indicator and high-contrast inverted control button.
  */
 @Composable
 fun AutomationToggleCard(
@@ -44,129 +49,127 @@ fun AutomationToggleCard(
     onToggle: (Boolean) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val infiniteTransition = rememberInfiniteTransition(label = "pulse")
-    val pulseScale by infiniteTransition.animateFloat(
-        initialValue = 1f,
-        targetValue = if (isEnabled) 1.05f else 1f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(2000, easing = LinearEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "pulseScale"
+    val indicatorColor by animateColorAsState(
+        targetValue = when {
+            isEnabled -> SignalOrange
+            canEnable -> Ash
+            else -> SignalOrange.copy(alpha = 0.65f)
+        },
+        animationSpec = tween(180),
+        label = "powerIndicator"
     )
 
-    val glowAlpha by infiniteTransition.animateFloat(
-        initialValue = 0.2f,
-        targetValue = if (isEnabled) 0.5f else 0.2f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(2000, easing = LinearEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "glowAlpha"
+    val buttonContainer by animateColorAsState(
+        targetValue = when {
+            isEnabled -> Chalk
+            canEnable -> SignalOrange
+            else -> Recessed
+        },
+        animationSpec = tween(160),
+        label = "buttonFill"
     )
 
-    val gradientColors = if (isEnabled) {
-        listOf(GradientSuccessStart.copy(alpha = 0.15f), GradientSuccessEnd.copy(alpha = 0.05f))
-    } else {
-        listOf(DarkCard.copy(alpha = 0.8f), DarkCardElevated.copy(alpha = 0.6f))
+    val buttonTextColor by animateColorAsState(
+        targetValue = when {
+            isEnabled || canEnable -> Obsidian
+            else -> Ash
+        },
+        animationSpec = tween(160),
+        label = "buttonInk"
+    )
+
+    val statusText = if (isEnabled) "AKTIF" else "NONAKTIF"
+    val description = when {
+        isEnabled -> "Memantau sensor proximity dan status layar."
+        canEnable -> "Siap memantau. Aktifkan untuk deteksi saku otomatis."
+        else -> "Selesaikan izin DND dan pastikan sensor tersedia."
+    }
+    val actionLabel = when {
+        isEnabled -> "MATIKAN"
+        canEnable -> "AKTIFKAN"
+        else -> "IZIN DIPERLUKAN"
     }
 
-    val borderColor = if (isEnabled) {
-        StatusGreen.copy(alpha = glowAlpha)
-    } else {
-        DarkSurfaceVariant.copy(alpha = 0.5f)
-    }
-
-    Box(
+    Column(
         modifier = modifier
             .fillMaxWidth()
-            .scale(pulseScale)
-            .clip(RoundedCornerShape(20.dp))
-            .background(Brush.verticalGradient(gradientColors))
-            .border(
-                width = 1.5.dp,
-                color = borderColor,
-                shape = RoundedCornerShape(20.dp)
-            )
-            .padding(24.dp),
-        contentAlignment = Alignment.Center
+            .background(Obsidian)
     ) {
         Column(
-            horizontalAlignment = Alignment.CenterHorizontally
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp, vertical = 24.dp)
         ) {
-            // Glowing status indicator
-            Box(
-                modifier = Modifier
-                    .size(64.dp)
-                    .clip(CircleShape)
-                    .background(
-                        if (isEnabled) {
-                            Brush.radialGradient(
-                                colors = listOf(
-                                    StatusGreen.copy(alpha = 0.8f),
-                                    StatusGreen.copy(alpha = 0.2f),
-                                    Color.Transparent
-                                )
-                            )
-                        } else {
-                            Brush.radialGradient(
-                                colors = listOf(
-                                    TextMuted.copy(alpha = 0.4f),
-                                    TextMuted.copy(alpha = 0.1f),
-                                    Color.Transparent
-                                )
-                            )
-                        }
-                    ),
-                contentAlignment = Alignment.Center
+            Text(
+                text = "01 / OTOMATISASI",
+                style = InstrumentType.IndexLabel
+            )
+
+            Spacer(modifier = Modifier.height(10.dp))
+
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.Start
             ) {
+                Text(
+                    text = statusText,
+                    style = InstrumentType.HeroState,
+                    color = if (isEnabled) Chalk else Stone
+                )
+                Spacer(modifier = Modifier.width(12.dp))
                 Box(
                     modifier = Modifier
-                        .size(24.dp)
-                        .clip(CircleShape)
-                        .background(if (isEnabled) StatusGreen else TextMuted)
+                        .size(10.dp)
+                        .clip(RoundedCornerShape(1.dp))
+                        .background(indicatorColor)
                 )
             }
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(6.dp))
 
             Text(
-                text = if (isEnabled) "Otomatisasi Aktif" else "Otomatisasi Nonaktif",
-                style = MaterialTheme.typography.headlineMedium,
-                color = if (isEnabled) StatusGreen else TextSecondary,
-                textAlign = TextAlign.Center
-            )
-
-            Spacer(modifier = Modifier.height(4.dp))
-
-            Text(
-                text = if (isEnabled) {
-                    "PocketDND sedang memantau kondisi perangkat"
-                } else {
-                    "Aktifkan untuk memulai deteksi saku otomatis"
-                },
+                text = description,
                 style = MaterialTheme.typography.bodyMedium,
-                color = TextMuted,
-                textAlign = TextAlign.Center
+                color = Stone
             )
 
-            Spacer(modifier = Modifier.height(20.dp))
+            Spacer(modifier = Modifier.height(22.dp))
 
-            Switch(
-                checked = isEnabled,
-                onCheckedChange = { newValue ->
-                    if (!newValue || canEnable) {
-                        onToggle(newValue)
-                    }
-                },
-                colors = SwitchDefaults.colors(
-                    checkedThumbColor = StatusGreen,
-                    checkedTrackColor = StatusGreen.copy(alpha = 0.3f),
-                    uncheckedThumbColor = TextMuted,
-                    uncheckedTrackColor = DarkSurfaceVariant,
-                    uncheckedBorderColor = DarkSurfaceVariant
+            val isInteractive = isEnabled || canEnable
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(50.dp)
+                    .clip(RoundedCornerShape(6.dp))
+                    .background(buttonContainer)
+                    .then(
+                        if (!isInteractive) {
+                            Modifier.border(
+                                width = 1.dp,
+                                color = HairlineStrong,
+                                shape = RoundedCornerShape(6.dp)
+                            )
+                        } else {
+                            Modifier
+                        }
+                    )
+                    .clickable(
+                        enabled = isInteractive,
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = null
+                    ) {
+                        onToggle(!isEnabled)
+                    },
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = actionLabel,
+                    style = InstrumentType.ButtonLabel,
+                    color = buttonTextColor
                 )
-            )
+            }
         }
+
+        HorizontalDivider(thickness = 1.dp, color = Hairline)
     }
 }

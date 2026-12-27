@@ -3,55 +3,58 @@ package com.pocketdnd.ui.screens
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Sensors
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.Shield
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.pocketdnd.data.MonitoringState
 import com.pocketdnd.data.PocketState
 import com.pocketdnd.ui.components.AutomationToggleCard
 import com.pocketdnd.ui.components.SectionHeader
-import com.pocketdnd.ui.components.StatusCard
 import com.pocketdnd.ui.components.StatusRow
-import com.pocketdnd.ui.theme.*
+import com.pocketdnd.ui.components.TelemetryCell
+import com.pocketdnd.ui.theme.Ash
+import com.pocketdnd.ui.theme.Chalk
+import com.pocketdnd.ui.theme.Hairline
+import com.pocketdnd.ui.theme.HairlineStrong
+import com.pocketdnd.ui.theme.InstrumentType
+import com.pocketdnd.ui.theme.Obsidian
+import com.pocketdnd.ui.theme.Recessed
+import com.pocketdnd.ui.theme.SignalAmber
+import com.pocketdnd.ui.theme.SignalOrange
+import com.pocketdnd.ui.theme.SignalSage
+import com.pocketdnd.ui.theme.Stone
+import java.util.Locale
 
 @Composable
 fun HomeScreen(
@@ -69,367 +72,390 @@ fun HomeScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(DarkBackground)
+            .background(Obsidian)
+            .statusBarsPadding()
+            .navigationBarsPadding()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp)
-            .padding(top = 48.dp, bottom = 24.dp)
     ) {
-        // Header
+        // Top bar
         Row(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp, vertical = 16.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column {
                 Text(
                     text = "PocketDND",
-                    style = MaterialTheme.typography.displayMedium.copy(
-                        brush = Brush.horizontalGradient(
-                            colors = listOf(GradientStart, GradientEnd)
-                        )
-                    ),
-                    fontWeight = FontWeight.Bold
+                    style = InstrumentType.Wordmark
                 )
+                Spacer(modifier = Modifier.height(2.dp))
                 Text(
-                    text = "Kontrol DND Otomatis",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = TextMuted
+                    text = "DND OTOMATIS · v1.0.1",
+                    style = InstrumentType.MicroLabel
                 )
             }
 
-            IconButton(
-                onClick = onNavigateToSettings,
+            Box(
                 modifier = Modifier
-                    .size(44.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(DarkCard)
+                    .size(42.dp)
+                    .clip(RoundedCornerShape(6.dp))
+                    .background(Obsidian)
+                    .border(
+                        width = 1.dp,
+                        color = Hairline,
+                        shape = RoundedCornerShape(6.dp)
+                    )
+                    .clickable(onClick = onNavigateToSettings),
+                contentAlignment = Alignment.Center
             ) {
                 Icon(
                     imageVector = Icons.Default.Settings,
                     contentDescription = "Pengaturan",
-                    tint = TextSecondary
+                    tint = Chalk,
+                    modifier = Modifier.size(20.dp)
                 )
             }
         }
 
-        Spacer(modifier = Modifier.height(28.dp))
+        HorizontalDivider(thickness = 1.dp, color = Hairline)
 
-        // Main toggle
+        // 01 / Main hardware power zone
         AutomationToggleCard(
             isEnabled = monitoringState.isAutomationEnabled,
             canEnable = monitoringState.isDndAccessGranted && monitoringState.isProximitySensorAvailable,
             onToggle = onToggleAutomation
         )
 
-        Spacer(modifier = Modifier.height(24.dp))
-
-        // DND Access Warning
+        // Permission notice (only visible when DND access is missing)
         AnimatedVisibility(
             visible = !monitoringState.isDndAccessGranted,
-            enter = fadeIn() + slideInVertically(),
-            exit = fadeOut() + slideOutVertically()
+            enter = fadeIn(),
+            exit = fadeOut()
         ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(
-                        Brush.horizontalGradient(
-                            colors = listOf(
-                                GradientDangerStart.copy(alpha = 0.15f),
-                                GradientDangerEnd.copy(alpha = 0.1f)
-                            )
-                        )
-                    )
-                    .border(
-                        width = 1.dp,
-                        color = StatusRed.copy(alpha = 0.3f),
-                        shape = RoundedCornerShape(16.dp)
-                    )
-                    .padding(16.dp)
-            ) {
-                Column {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(
-                            imageVector = Icons.Default.Shield,
-                            contentDescription = null,
-                            tint = StatusRed,
-                            modifier = Modifier.size(20.dp)
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            text = "Akses DND Diperlukan",
-                            style = MaterialTheme.typography.titleMedium,
-                            color = StatusRed
-                        )
-                    }
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Text(
-                        text = "Aplikasi memerlukan akses Do Not Disturb untuk mengubah mode DND secara otomatis. Silakan berikan akses melalui pengaturan sistem.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = TextSecondary
-                    )
-                    Spacer(modifier = Modifier.height(12.dp))
-                    Button(
-                        onClick = onOpenDndSettings,
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = StatusRed.copy(alpha = 0.2f),
-                            contentColor = StatusRed
-                        ),
-                        shape = RoundedCornerShape(12.dp)
-                    ) {
-                        Text("Buka Pengaturan DND")
-                    }
-                }
-            }
+            NoticeStrip(
+                title = "AKSES DND DIPERLUKAN",
+                body = "Berikan izin Do Not Disturb di pengaturan sistem agar otomasi dapat berjalan.",
+                accentColor = SignalOrange,
+                actionLabel = "BUKA PENGATURAN DND",
+                onAction = onOpenDndSettings
+            )
         }
 
-        // No sensor warning
+        // Sensor unavailable notice
         AnimatedVisibility(
             visible = !monitoringState.isProximitySensorAvailable,
-            enter = fadeIn() + slideInVertically(),
-            exit = fadeOut() + slideOutVertically()
+            enter = fadeIn(),
+            exit = fadeOut()
         ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = if (!monitoringState.isDndAccessGranted) 12.dp else 0.dp)
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(
-                        Brush.horizontalGradient(
-                            colors = listOf(
-                                StatusYellow.copy(alpha = 0.1f),
-                                StatusOrange.copy(alpha = 0.05f)
-                            )
-                        )
-                    )
-                    .border(
-                        width = 1.dp,
-                        color = StatusYellow.copy(alpha = 0.3f),
-                        shape = RoundedCornerShape(16.dp)
-                    )
-                    .padding(16.dp)
-            ) {
-                Column {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(
-                            imageVector = Icons.Default.Sensors,
-                            contentDescription = null,
-                            tint = StatusYellow,
-                            modifier = Modifier.size(20.dp)
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            text = "Sensor Tidak Tersedia",
-                            style = MaterialTheme.typography.titleMedium,
-                            color = StatusYellow
-                        )
-                    }
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Text(
-                        text = "Perangkat ini tidak memiliki sensor proximity. Deteksi saku otomatis tidak dapat berfungsi tanpa sensor ini.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = TextSecondary
-                    )
-                }
-            }
+            NoticeStrip(
+                title = "SENSOR TIDAK TERSEDIA",
+                body = "Perangkat ini tidak memiliki sensor proximity. Deteksi saku otomatis tidak dapat digunakan.",
+                accentColor = SignalAmber
+            )
         }
 
-        Spacer(modifier = Modifier.height(24.dp))
-
-        // Status section
-        SectionHeader(title = "STATUS PERANGKAT")
-        Spacer(modifier = Modifier.height(12.dp))
-
-        StatusCard(
-            label = "Status DND",
-            value = if (monitoringState.isDndActive) "DND Aktif" else "DND Nonaktif",
-            statusColor = if (monitoringState.isDndActive) StatusBlue else TextMuted
-        )
-
-        Spacer(modifier = Modifier.height(8.dp))
-
-        StatusCard(
-            label = "Deteksi Saku",
-            value = when (monitoringState.pocketState) {
-                PocketState.IDLE -> "Tidak Terdeteksi"
-                PocketState.POSSIBLY_IN_POCKET -> "Kemungkinan di Saku"
-                PocketState.IN_POCKET -> "Di Saku"
-                PocketState.POSSIBLY_OUT_OF_POCKET -> "Keluar dari Saku…"
-                PocketState.DEVICE_IN_USE -> "HP Digunakan"
-            },
-            statusColor = when (monitoringState.pocketState) {
-                PocketState.IDLE -> TextMuted
-                PocketState.POSSIBLY_IN_POCKET -> StatusYellow
-                PocketState.IN_POCKET -> StatusBlue
-                PocketState.POSSIBLY_OUT_OF_POCKET -> StatusOrange
-                PocketState.DEVICE_IN_USE -> StatusGreen
-            }
-        )
-
-        Spacer(modifier = Modifier.height(20.dp))
-
-        SectionHeader(title = "INFORMASI SENSOR & IZIN")
-        Spacer(modifier = Modifier.height(12.dp))
-
-        // Detailed statuses
-        Box(
+        // Live Telemetry 2-column split panel
+        Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(16.dp))
-                .background(DarkCard.copy(alpha = 0.6f))
-                .border(
-                    width = 1.dp,
-                    color = DarkSurfaceVariant.copy(alpha = 0.5f),
-                    shape = RoundedCornerShape(16.dp)
-                )
-                .padding(horizontal = 16.dp, vertical = 8.dp)
+                .height(IntrinsicSize.Min)
         ) {
-            Column {
-                StatusRow(
-                    label = "Akses DND",
-                    value = if (monitoringState.isDndAccessGranted) "Diberikan" else "Belum Diberikan",
-                    statusColor = if (monitoringState.isDndAccessGranted) StatusGreen else StatusRed
-                )
-                StatusRow(
-                    label = "Sensor Proximity",
-                    value = if (monitoringState.isProximitySensorAvailable) "Tersedia" else "Tidak Tersedia",
-                    statusColor = if (monitoringState.isProximitySensorAvailable) StatusGreen else StatusRed
-                )
-                StatusRow(
-                    label = "Status Layar",
-                    value = if (monitoringState.isScreenOn) "Menyala" else "Mati",
-                    statusColor = if (monitoringState.isScreenOn) StatusGreen else TextMuted
-                )
-                StatusRow(
-                    label = "Layanan Pemantauan",
-                    value = if (monitoringState.isServiceRunning) "Berjalan" else "Berhenti",
-                    statusColor = if (monitoringState.isServiceRunning) StatusGreen else TextMuted
+            TelemetryCell(
+                label = "STATUS DND",
+                value = if (monitoringState.isDndActive) "AKTIF" else "NONAKTIF",
+                subtitle = if (monitoringState.isDndActive) "Mode Prioritas" else "Filter: Semua",
+                indicatorColor = if (monitoringState.isDndActive) SignalOrange else Ash,
+                modifier = Modifier.weight(1f)
+            )
+
+            Box(
+                modifier = Modifier
+                    .width(1.dp)
+                    .fillMaxHeight()
+                    .background(Hairline)
+            )
+
+            val pocketLabel = when (monitoringState.pocketState) {
+                PocketState.IDLE -> "SIAGA"
+                PocketState.POSSIBLY_IN_POCKET -> "KONFIRMASI"
+                PocketState.IN_POCKET -> "DI SAKU"
+                PocketState.POSSIBLY_OUT_OF_POCKET -> "KELUAR…"
+                PocketState.DEVICE_IN_USE -> "DIGUNAKAN"
+            }
+            val pocketSubtitle = when (monitoringState.pocketState) {
+                PocketState.IDLE -> "Menunggu kondisi"
+                PocketState.POSSIBLY_IN_POCKET -> "Sensor tertutup"
+                PocketState.IN_POCKET -> "DND dipicu"
+                PocketState.POSSIBLY_OUT_OF_POCKET -> "Membuka mode"
+                PocketState.DEVICE_IN_USE -> "Layar aktif"
+            }
+            val pocketIndicator = when (monitoringState.pocketState) {
+                PocketState.IDLE -> Ash
+                PocketState.POSSIBLY_IN_POCKET -> SignalAmber
+                PocketState.IN_POCKET -> SignalOrange
+                PocketState.POSSIBLY_OUT_OF_POCKET -> SignalAmber
+                PocketState.DEVICE_IN_USE -> SignalSage
+            }
+
+            TelemetryCell(
+                label = "DETEKSI SAKU",
+                value = pocketLabel,
+                subtitle = pocketSubtitle,
+                indicatorColor = pocketIndicator,
+                modifier = Modifier.weight(1f)
+            )
+        }
+
+        HorizontalDivider(thickness = 1.dp, color = Hairline)
+
+        // 02 / System & Sensor diagnostics table
+        SectionHeader(title = "02 / SISTEM & SENSOR")
+
+        StatusRow(
+            label = "Akses DND",
+            value = if (monitoringState.isDndAccessGranted) "Diberikan" else "Belum ada",
+            statusColor = if (monitoringState.isDndAccessGranted) SignalSage else SignalOrange
+        )
+        StatusRow(
+            label = "Sensor Proximity",
+            value = if (monitoringState.isProximitySensorAvailable) "Tersedia" else "Tidak ada",
+            statusColor = if (monitoringState.isProximitySensorAvailable) SignalSage else SignalOrange
+        )
+        StatusRow(
+            label = "Status Layar",
+            value = if (monitoringState.isScreenOn) "Menyala" else "Mati",
+            statusColor = if (monitoringState.isScreenOn) Chalk else Ash
+        )
+        StatusRow(
+            label = "Layanan Pemantauan",
+            value = if (monitoringState.isServiceRunning) "Berjalan" else "Berhenti",
+            statusColor = if (monitoringState.isServiceRunning) SignalSage else Ash
+        )
+
+        // 03 / Live Sensor Test instrument strip
+        if (monitoringState.isProximitySensorAvailable) {
+            SectionHeader(title = "03 / UJI SENSOR PROXIMITY")
+
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp, vertical = 18.dp)
+            ) {
+                SensorInstrumentPanel(
+                    maxRange = monitoringState.proximityMaxRange,
+                    sensorValue = sensorTestValue,
+                    isNear = sensorTestNear,
+                    isTesting = isSensorTesting,
+                    onToggleTest = {
+                        if (isSensorTesting) onStopSensorTest() else onStartSensorTest()
+                    }
                 )
             }
         }
 
         Spacer(modifier = Modifier.height(24.dp))
+    }
+}
 
-        // Action buttons
-        SectionHeader(title = "AKSI")
-        Spacer(modifier = Modifier.height(12.dp))
-
+@Composable
+private fun NoticeStrip(
+    title: String,
+    body: String,
+    accentColor: Color,
+    actionLabel: String? = null,
+    onAction: (() -> Unit)? = null
+) {
+    Column(modifier = Modifier.fillMaxWidth()) {
         Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            // Sensor Test button
-            if (monitoringState.isProximitySensorAvailable) {
-                FilledTonalButton(
-                    onClick = {
-                        if (isSensorTesting) onStopSensorTest() else onStartSensorTest()
-                    },
-                    modifier = Modifier.weight(1f),
-                    shape = RoundedCornerShape(12.dp),
-                    colors = ButtonDefaults.filledTonalButtonColors(
-                        containerColor = Purple40.copy(alpha = 0.2f),
-                        contentColor = Purple40
-                    )
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Sensors,
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp)
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(if (isSensorTesting) "Hentikan Uji" else "Uji Sensor")
-                }
-            }
-
-            // DND Settings button
-            if (!monitoringState.isDndAccessGranted) {
-                OutlinedButton(
-                    onClick = onOpenDndSettings,
-                    modifier = Modifier.weight(1f),
-                    shape = RoundedCornerShape(12.dp),
-                    colors = ButtonDefaults.outlinedButtonColors(
-                        contentColor = Teal40
-                    )
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Shield,
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp)
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text("Akses DND")
-                }
-            }
-        }
-
-        // Sensor test results
-        AnimatedVisibility(
-            visible = isSensorTesting,
-            enter = fadeIn() + slideInVertically(),
-            exit = fadeOut() + slideOutVertically()
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(IntrinsicSize.Min)
+                .background(Recessed)
         ) {
             Box(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 12.dp)
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(
-                        Brush.verticalGradient(
-                            colors = listOf(
-                                Purple40.copy(alpha = 0.1f),
-                                DarkCard.copy(alpha = 0.8f)
-                            )
-                        )
-                    )
-                    .border(
-                        width = 1.dp,
-                        color = Purple40.copy(alpha = 0.3f),
-                        shape = RoundedCornerShape(16.dp)
-                    )
-                    .padding(16.dp)
+                    .width(3.dp)
+                    .fillMaxHeight()
+                    .background(accentColor)
+            )
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(horizontal = 17.dp, vertical = 16.dp)
             ) {
-                Column {
-                    Text(
-                        text = "Uji Sensor Proximity",
-                        style = MaterialTheme.typography.titleMedium,
-                        color = Purple40
-                    )
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Text(
-                        text = "Tutup bagian atas HP untuk menguji sensor.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = TextMuted
-                    )
-                    Spacer(modifier = Modifier.height(12.dp))
-
-                    if (sensorTestValue != null) {
-                        StatusRow(
-                            label = "Nilai Sensor",
-                            value = String.format("%.1f cm", sensorTestValue),
-                            statusColor = if (sensorTestNear) StatusRed else StatusGreen
-                        )
-                        StatusRow(
-                            label = "Jangkauan Maks",
-                            value = String.format("%.1f cm", monitoringState.proximityMaxRange),
-                            statusColor = StatusBlue
-                        )
-                        StatusRow(
-                            label = "Status",
-                            value = if (sensorTestNear) "Dekat (objek terdeteksi)" else "Jauh (tidak ada objek)",
-                            statusColor = if (sensorTestNear) StatusOrange else StatusGreen
-                        )
-                    } else {
+                Text(
+                    text = title,
+                    style = InstrumentType.IndexLabel,
+                    color = accentColor
+                )
+                Spacer(modifier = Modifier.height(6.dp))
+                Text(
+                    text = body,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Stone
+                )
+                if (actionLabel != null && onAction != null) {
+                    Spacer(modifier = Modifier.height(14.dp))
+                    Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(6.dp))
+                            .background(accentColor)
+                            .clickable(onClick = onAction)
+                            .padding(horizontal = 14.dp, vertical = 10.dp)
+                    ) {
                         Text(
-                            text = "Menunggu data sensor…",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = TextMuted
+                            text = actionLabel,
+                            style = InstrumentType.ButtonLabel,
+                            color = Obsidian
                         )
                     }
                 }
             }
         }
+        HorizontalDivider(thickness = 1.dp, color = Hairline)
+    }
+}
 
-        Spacer(modifier = Modifier.height(32.dp))
+@Composable
+private fun SensorInstrumentPanel(
+    maxRange: Float,
+    sensorValue: Float?,
+    isNear: Boolean,
+    isTesting: Boolean,
+    onToggleTest: () -> Unit
+) {
+    val safeMax = maxRange.takeIf { it > 0f } ?: 5f
+    val readingText = when {
+        !isTesting -> "--.- cm"
+        sensorValue == null -> "…. cm"
+        else -> String.format(Locale.US, "%.1f cm", sensorValue)
+    }
+    val statusText = when {
+        !isTesting -> "SIAGA"
+        sensorValue == null -> "MENUNGGU DATA"
+        isNear -> "DEKAT · OBJEK"
+        else -> "JAUH · TERBUKA"
+    }
+    val statusColor = when {
+        !isTesting -> Ash
+        sensorValue == null -> SignalAmber
+        isNear -> SignalOrange
+        else -> Chalk
+    }
+
+    val totalSegments = 10
+    val filledSegments = when {
+        !isTesting || sensorValue == null -> 0
+        isNear -> 2
+        else -> {
+            val ratio = (sensorValue / safeMax).coerceIn(0f, 1f)
+            (ratio * totalSegments).toInt().coerceIn(1, totalSegments)
+        }
+    }
+    val activeSegmentColor = if (isNear) SignalOrange else Chalk
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(8.dp))
+            .background(Recessed)
+            .border(width = 1.dp, color = Hairline, shape = RoundedCornerShape(8.dp))
+            .padding(16.dp)
+    ) {
+        // Readout header
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.Bottom
+        ) {
+            Text(
+                text = readingText,
+                style = InstrumentType.TelemetryLg,
+                color = if (isTesting && sensorValue != null) Chalk else Stone
+            )
+            Text(
+                text = String.format(Locale.US, "MAKS %.1f cm", safeMax),
+                style = InstrumentType.MicroLabel,
+                modifier = Modifier.padding(bottom = 4.dp)
+            )
+        }
+
+        Spacer(modifier = Modifier.height(14.dp))
+
+        // 10-segment flat range meter bar
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            repeat(totalSegments) { index ->
+                val isFilled = index < filledSegments
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(10.dp)
+                        .clip(RoundedCornerShape(1.dp))
+                        .background(
+                            if (isFilled) activeSegmentColor
+                            else if (isTesting) Hairline
+                            else Color(0xFF1D1D1C)
+                        )
+                )
+            }
+        }
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        // Footer: status label + action button
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(6.dp)
+                        .clip(CircleShape)
+                        .background(statusColor)
+                )
+                Text(
+                    text = statusText,
+                    style = InstrumentType.MicroLabel,
+                    color = if (isTesting && sensorValue != null && isNear) SignalOrange else Stone
+                )
+            }
+
+            Box(
+                modifier = Modifier
+                    .height(38.dp)
+                    .clip(RoundedCornerShape(6.dp))
+                    .background(if (isTesting) Obsidian else Chalk)
+                    .then(
+                        if (isTesting) {
+                            Modifier.border(
+                                width = 1.dp,
+                                color = HairlineStrong,
+                                shape = RoundedCornerShape(6.dp)
+                            )
+                        } else {
+                            Modifier
+                        }
+                    )
+                    .clickable(onClick = onToggleTest)
+                    .padding(horizontal = 16.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = if (isTesting) "HENTIKAN" else "MULAI UJI",
+                    style = InstrumentType.ButtonLabel,
+                    color = if (isTesting) Chalk else Obsidian
+                )
+            }
+        }
     }
 }
