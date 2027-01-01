@@ -59,6 +59,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     proximityValue = distance
                 )
             }
+            if (_isSensorTesting.value) {
+                _sensorTestValue.value = distance
+                _sensorTestNear.value = isNear
+            }
         }
 
         override fun onScreenStateChanged(isScreenOn: Boolean) {
@@ -170,6 +174,16 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun startSensorTest() {
         _isSensorTesting.value = true
         _sensorTestValue.value = null
+
+        // Reuse the running foreground service stream to avoid registering a duplicate listener
+        if (PocketMonitoringService.isRunning) {
+            val current = _monitoringState.value
+            if (current.proximityMaxRange > 0f) {
+                _sensorTestValue.value = current.proximityValue
+                _sensorTestNear.value = current.isProximityNear
+            }
+            return
+        }
 
         proximitySensorManager.startListening(object : ProximitySensorManager.ProximityListener {
             override fun onProximityChanged(distance: Float, isNear: Boolean) {

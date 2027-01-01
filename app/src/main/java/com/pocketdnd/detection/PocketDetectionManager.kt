@@ -73,9 +73,16 @@ class PocketDetectionManager(
     // Pending confirmation runnables
     private var pocketConfirmationRunnable: Runnable? = null
     private var outOfPocketConfirmationRunnable: Runnable? = null
+    private var nearClearDebounceRunnable: Runnable? = null
 
     /** Out-of-pocket confirmation is shorter since the user is actively reaching for the phone */
     private val outOfPocketConfirmationMs = 2000L
+
+    /**
+     * Debounce window for brief FAR flickers from hardware proximity sensors (e.g. tmd2755)
+     * while the screen remains OFF during pocket confirmation.
+     */
+    private val nearClearDebounceMs = 1500L
 
     val state: PocketState get() = currentState
 
@@ -128,12 +135,18 @@ class PocketDetectionManager(
             }
 
             PocketState.POSSIBLY_IN_POCKET -> {
-                if (!pocketConditionsMet) {
-                    // Conditions broke during confirmation
+                if (!screenConditionMet) {
+                    // Explicit screen wake cancels confirmation immediately
+                    cancelNearClearDebounce()
                     cancelPocketConfirmation()
                     transitionTo(if (isScreenOn) PocketState.DEVICE_IN_USE else PocketState.IDLE)
+                } else if (!isProximityNear) {
+                    // Brief FAR flicker while screen is OFF — debounce before cancelling
+                    startNearClearDebounce()
+                } else {
+                    // Sensor returned to NEAR — cancel any pending flicker cancellation
+                    cancelNearClearDebounce()
                 }
-                // If conditions still met, let the confirmation timer complete
             }
 
             PocketState.IN_POCKET -> {
@@ -171,6 +184,7 @@ class PocketDetectionManager(
 
         pocketConfirmationRunnable = Runnable {
             if (currentState == PocketState.POSSIBLY_IN_POCKET) {
+                cancelNearClearDebounce()
                 Log.i(TAG, "Pocket detection confirmed after ${settings.confirmationDurationSeconds}s")
                 transitionTo(PocketState.IN_POCKET)
 
@@ -187,6 +201,27 @@ class PocketDetectionManager(
 
         scheduler.postDelayed(delayMs, pocketConfirmationRunnable!!)
         Log.d(TAG, "Pocket confirmation started, will confirm in ${delayMs}ms")
+    }
+
+    private fun startNearClearDebounce() {
+        if (nearClearDebounceRunnable != null) return
+        nearClearDebounceRunnable = Runnable {
+            nearClearDebounceRunnable = null
+            if (currentState == PocketState.POSSIBLY_IN_POCKET && !isProximityNear) {
+                Log.d(TAG, "Proximity stayed FAR for ${nearClearDebounceMs}ms — cancelling pocket confirmation")
+                cancelPocketConfirmation()
+                transitionTo(if (isScreenOn) PocketState.DEVICE_IN_USE else PocketState.IDLE)
+            }
+        }
+        scheduler.postDelayed(nearClearDebounceMs, nearClearDebounceRunnable!!)
+        Log.d(TAG, "Proximity flickered FAR — debouncing for ${nearClearDebounceMs}ms")
+    }
+
+    private fun cancelNearClearDebounce() {
+        nearClearDebounceRunnable?.let {
+            scheduler.removeCallbacks(it)
+            nearClearDebounceRunnable = null
+        }
     }
 
     private fun cancelPocketConfirmation() {
@@ -238,6 +273,7 @@ class PocketDetectionManager(
      * Resets all state. Call when automation is disabled.
      */
     fun reset() {
+        cancelNearClearDebounce()
         cancelPocketConfirmation()
         cancelOutOfPocketConfirmation()
         currentState = PocketState.IDLE
@@ -250,6 +286,7 @@ class PocketDetectionManager(
      * Clean shutdown — deactivates DND if the app activated it.
      */
     fun shutdown() {
+        cancelNearClearDebounce()
         cancelPocketConfirmation()
         cancelOutOfPocketConfirmation()
 

@@ -130,10 +130,12 @@ class PocketDetectionManagerTest {
         detectionManager.onProximityChanged(true)
         assertEquals(PocketState.POSSIBLY_IN_POCKET, detectionManager.state)
 
-        // Break the condition
+        // Break the condition and wait past the 1500ms flicker debounce
         detectionManager.onProximityChanged(false)
+        assertEquals(PocketState.POSSIBLY_IN_POCKET, detectionManager.state)
+        testScheduler.advanceTimeBy(1500)
 
-        // Should return to IDLE since screen is off but no proximity
+        // Should return to IDLE since proximity stayed FAR past debounce
         assertEquals(PocketState.IDLE, detectionManager.state)
     }
 
@@ -245,24 +247,27 @@ class PocketDetectionManagerTest {
     }
 
     @Test
-    fun `simulation - sensor flicker in pocket resets the 5-second timer`() {
+    fun `simulation - sensor flicker in pocket does NOT cancel confirmation timer`() {
+        whenever(dndController.activateDnd()).thenReturn(true)
+
         // User puts phone in pocket
         detectionManager.onScreenStateChanged(false)
         detectionManager.onProximityChanged(true)
         assertEquals(PocketState.POSSIBLY_IN_POCKET, detectionManager.state)
 
-        // After 3 seconds, fabric shifts and sensor reports FAR briefly
-        testScheduler.advanceTimeBy(3000)
+        // After 1s, hardware sensor (like tmd2755) briefly flickers FAR for 600ms
+        testScheduler.advanceTimeBy(1000)
         detectionManager.onProximityChanged(false)
-        assertEquals(PocketState.IDLE, detectionManager.state) // Confirmation cancelled!
+        assertEquals(PocketState.POSSIBLY_IN_POCKET, detectionManager.state) // Still confirming!
 
-        // Sensor becomes NEAR again
+        // Sensor snaps back to NEAR before 1500ms debounce expires
+        testScheduler.advanceTimeBy(600)
         detectionManager.onProximityChanged(true)
         assertEquals(PocketState.POSSIBLY_IN_POCKET, detectionManager.state)
 
-        // 3 seconds later (total 6s from start), DND is still NOT active because timer reset!
-        testScheduler.advanceTimeBy(3000)
-        assertEquals(PocketState.POSSIBLY_IN_POCKET, detectionManager.state)
-        verify(dndController, never()).activateDnd()
+        // At 5s total, DND ACTIVATES despite the flicker!
+        testScheduler.advanceTimeBy(3400)
+        assertEquals(PocketState.IN_POCKET, detectionManager.state)
+        verify(dndController).activateDnd()
     }
 }
