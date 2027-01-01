@@ -290,7 +290,7 @@ fun SettingsScreen(
 
         // Footer metadata
         Text(
-            text = "POCKETDND · v1.0.1 · KONTROL DND OTOMATIS",
+            text = "POCKETDND · v1.1.2 · KONTROL DND OTOMATIS",
             style = InstrumentType.MicroLabel,
             modifier = Modifier
                 .fillMaxWidth()

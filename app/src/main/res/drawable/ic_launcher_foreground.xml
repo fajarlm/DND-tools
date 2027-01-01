@@ -5,26 +5,23 @@
     android:viewportWidth="108"
     android:viewportHeight="108">
 
-    <!-- Minimal geometric pocket outline -->
-    <path
-        android:pathData="M34,34 L74,34 L74,64 C74,73.94 65.94,82 56,82 L52,82 C42.06,82 34,73.94 34,64 Z"
-        android:strokeWidth="3.5"
-        android:strokeColor="#F4F2EC"
-        android:fillColor="#00000000" />
-
-    <!-- Pocket lip line -->
-    <path
-        android:pathData="M34,46 L74,46"
-        android:strokeWidth="2.5"
-        android:strokeColor="#262626" />
-
-    <!-- Crescent moon representing Do Not Disturb inside pocket -->
+    <!-- Braun/Nothing-inspired solid warm-chalk pocket body centered in 66dp safe zone -->
     <path
         android:fillColor="#F4F2EC"
-        android:pathData="M56.5,54 C52.2,54 48.5,57.1 47.7,61.3 C47.3,63.4 47.8,65.5 48.8,67.3 C50.5,70.2 53.6,72 57.1,72 C60.5,72 63.6,70.2 65.3,67.3 C63.8,68 62.1,68.3 60.4,68.1 C55.9,67.5 52.8,63.4 53.4,58.9 C53.7,56.9 54.9,55.2 56.5,54 Z" />
+        android:pathData="M34,43 L74,43 L74,60 C74,68.84 66.84,76 58,76 L50,76 C41.16,76 34,68.84 34,60 Z" />
 
-    <!-- Single Braun Signal Orange hardware indicator dot -->
+    <!-- Machined top pocket seam cut -->
+    <path
+        android:fillColor="#0C0C0C"
+        android:pathData="M34,47.5 L74,47.5 L74,50 L34,50 Z" />
+
+    <!-- DND horizontal minus bar cut-out inside pocket -->
+    <path
+        android:fillColor="#0C0C0C"
+        android:pathData="M44,58.5 L64,58.5 C65.38,58.5 66.5,59.62 66.5,61 C66.5,62.38 65.38,63.5 64,63.5 L44,63.5 C42.62,63.5 41.5,62.38 41.5,61 C41.5,59.62 42.62,58.5 44,58.5 Z" />
+
+    <!-- Braun Signal Orange proximity sensor LED dot above pocket lip -->
     <path
         android:fillColor="#E84E27"
-        android:pathData="M67,38 m-3.5,0 a3.5,3.5 0 1,0 7,0 a3.5,3.5 0 1,0 -7,0" />
+        android:pathData="M68,35 m-4.5,0 a4.5,4.5 0 1,0 9,0 a4.5,4.5 0 1,0 -9,0" />
 </vector>

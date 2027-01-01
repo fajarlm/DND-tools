@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="28dp"
+    android:height="28dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Compact in-app PocketDND emblem -->
+    <path
+        android:fillColor="#F4F2EC"
+        android:pathData="M24,38 L84,38 L84,64 C84,77.25 73.25,88 60,88 L48,88 C34.75,88 24,77.25 24,64 Z" />
+
+    <path
+        android:fillColor="#0C0C0C"
+        android:pathData="M24,45 L84,45 L84,49 L24,49 Z" />
+
+    <path
+        android:fillColor="#0C0C0C"
+        android:pathData="M39,62 L69,62 C71.2,62 73,63.8 73,66 C73,68.2 71.2,70 69,70 L39,70 C36.8,70 35,68.2 35,66 C35,63.8 36.8,62 39,62 Z" />
+
+    <path
+        android:fillColor="#E84E27"
+        android:pathData="M75,26 m-7,0 a7,7 0 1,0 14,0 a7,7 0 1,0 -14,0" />
+</vector>

@@ -11,8 +11,9 @@ android {
         applicationId = "com.pocketdnd"
         minSdk = 26
         targetSdk = 34
-        versionCode = 2
-        versionName = "1.0.1"
+        versionCode = 3
+        versionName = "1.1.2"
+        setProperty("archivesBaseName", "PocketDND-v$versionName")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {

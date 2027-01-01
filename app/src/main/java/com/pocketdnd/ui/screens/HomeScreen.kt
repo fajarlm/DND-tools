@@ -36,7 +36,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
+import com.pocketdnd.R
 import com.pocketdnd.data.MonitoringState
 import com.pocketdnd.data.PocketState
 import com.pocketdnd.ui.components.AutomationToggleCard
@@ -85,16 +87,37 @@ fun HomeScreen(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Column {
-                Text(
-                    text = "PocketDND",
-                    style = InstrumentType.Wordmark
-                )
-                Spacer(modifier = Modifier.height(2.dp))
-                Text(
-                    text = "DND OTOMATIS · v1.0.1",
-                    style = InstrumentType.MicroLabel
-                )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(38.dp)
+                        .clip(RoundedCornerShape(6.dp))
+                        .background(Recessed)
+                        .border(width = 1.dp, color = Hairline, shape = RoundedCornerShape(6.dp)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        painter = painterResource(id = R.drawable.ic_pocketdnd_mark),
+                        contentDescription = "Logo PocketDND",
+                        tint = Color.Unspecified,
+                        modifier = Modifier.size(24.dp)
+                    )
+                }
+
+                Column {
+                    Text(
+                        text = "PocketDND",
+                        style = InstrumentType.Wordmark
+                    )
+                    Spacer(modifier = Modifier.height(2.dp))
+                    Text(
+                        text = "DND OTOMATIS · v1.1.2",
+                        style = InstrumentType.MicroLabel
+                    )
+                }
             }
 
             Box(
